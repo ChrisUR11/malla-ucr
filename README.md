@@ -12,6 +12,12 @@ Aplicación web estática. `index.html` carga las mallas de `mallas/`, los módu
 - Las fotos guardadas por la versión anterior en IndexedDB se intentan migrar automáticamente al iniciar sesión, recuperar la conexión o abrir la bitácora. Si falla la conexión, se conservan localmente para reintentar después. Conviene verificar que las fotos aparezcan en otro dispositivo antes de borrar los datos del navegador antiguo.
 - Los cambios de cursos y de actividades TCU se guardan mediante transacciones. Los cambios independientes hechos en pestañas distintas se combinan con el estado más reciente de Firestore; si dos pestañas editan el mismo curso o la misma actividad, la edición desactualizada se rechaza para que pueda revisarse. Las pestañas abiertas reciben los cambios remotos en tiempo real. [Estas transacciones requieren conexión](https://firebase.google.com/docs/firestore/manage-data/transactions).
 
+## Instalar como aplicación
+
+El sitio puede instalarse desde su dirección HTTPS de GitHub Pages. En Android, abre el sitio en Chrome y elige **Instalar aplicación** (o **Añadir a pantalla de inicio**) desde el menú del navegador. En iPhone o iPad, abre el sitio en Safari, toca **Compartir** y elige **Añadir a pantalla de inicio**.
+
+La aplicación instalada conserva el mismo origen y la misma configuración de Firebase, por lo que al iniciar sesión con Google recupera la cuenta y los datos existentes. El navegador guarda una copia de los archivos propios de la interfaz para abrir el armazón de la aplicación sin conexión; iniciar sesión, sincronizar cambios y usar los servicios de Firebase requiere conexión a internet.
+
 ## Ejecutar y probar
 
 Sirve la carpeta con un origen estable, por ejemplo `python -m http.server 8000`, y abre `http://localhost:8000`. Para usar Google, el dominio debe estar autorizado en el proyecto Firebase. En producción, usa HTTPS.
