@@ -1,5 +1,13 @@
-const CACHE_NAME = "malla-ucr-shell-v1";
+const CACHE_NAME = "malla-ucr-shell-v2";
 const APP_SCOPE = self.registration.scope;
+const CDN_ASSETS = [
+  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
+  "https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.4/firebase-analytics-compat.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+];
 const SHELL_FILES = [
   "./",
   "./index.html",
@@ -55,6 +63,17 @@ self.addEventListener("install", function (event) {
       return new URL(file, APP_SCOPE).href;
     });
     await cache.addAll(urls);
+    await Promise.all(CDN_ASSETS.map(async function (url) {
+      try {
+        const request = new Request(url, { mode: "no-cors" });
+        const response = await fetch(request);
+        if (response.ok || response.type === "opaque") {
+          await cache.put(request, response);
+        }
+      } catch (error) {
+        // El modo sin conexión es opcional; nunca debe impedir la instalación.
+      }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -79,7 +98,10 @@ self.addEventListener("fetch", function (event) {
 
   const requestUrl = new URL(request.url);
   const scopeUrl = new URL(APP_SCOPE);
-  if (requestUrl.origin !== scopeUrl.origin || !requestUrl.pathname.startsWith(scopeUrl.pathname)) return;
+  const perteneceALaApp = requestUrl.origin === scopeUrl.origin &&
+    requestUrl.pathname.startsWith(scopeUrl.pathname);
+  const esRecursoEstaticoExterno = CDN_ASSETS.includes(request.url);
+  if (!perteneceALaApp && !esRecursoEstaticoExterno) return;
 
   event.respondWith((async function () {
     const cache = await caches.open(CACHE_NAME);

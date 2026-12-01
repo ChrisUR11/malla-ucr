@@ -16,7 +16,7 @@ Aplicación web estática. `index.html` carga las mallas de `mallas/`, los módu
 
 El sitio puede instalarse desde su dirección HTTPS de GitHub Pages. En Android, abre el sitio en Chrome y elige **Instalar aplicación** (o **Añadir a pantalla de inicio**) desde el menú del navegador. En iPhone o iPad, abre el sitio en Safari, toca **Compartir** y elige **Añadir a pantalla de inicio**.
 
-La aplicación instalada conserva el mismo origen y la misma configuración de Firebase, por lo que al iniciar sesión con Google recupera la cuenta y los datos existentes. El navegador guarda una copia de los archivos propios de la interfaz para abrir el armazón de la aplicación sin conexión; iniciar sesión, sincronizar cambios y usar los servicios de Firebase requiere conexión a internet.
+La aplicación instalada conserva el mismo origen y la misma configuración de Firebase, por lo que al iniciar sesión con Google recupera la cuenta y los datos existentes. El navegador guarda la interfaz y las librerías estáticas para que la aplicación pueda abrirse sin conexión; iniciar sesión, cargar los datos de la cuenta y sincronizar cambios requiere conexión a internet.
 
 ## Ejecutar y probar
 
