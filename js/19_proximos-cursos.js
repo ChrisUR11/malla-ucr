@@ -137,11 +137,13 @@ function renderProximosCursos() {
     if (avisoCorrequisitos) avisoCorrequisitos.hidden = true;
 
     const btnExportar = $('btn-exportar-plan');
+    const btnCompartir = $('btn-compartir-plan');
 
     if (btnExportar) {
         btnExportar.disabled = true;
         btnExportar.classList.add('btn-exportar-disabled');
     }
+    if (btnCompartir) btnCompartir.disabled = true;
 
     if (cursosProximos.length === 0) {
         contenedor.innerHTML = `
@@ -266,12 +268,14 @@ function actualizarResumenPlanProximo() {
     }
 
     const btnExportar = $('btn-exportar-plan');
+    const btnCompartir = $('btn-compartir-plan');
 
+    const deshabilitado = planProximoSeleccionado.length === 0 || correquisitosFaltantes.size > 0;
     if (btnExportar) {
-        const deshabilitado = planProximoSeleccionado.length === 0 || correquisitosFaltantes.size > 0;
         btnExportar.disabled = deshabilitado;
         btnExportar.classList.toggle('btn-exportar-disabled', deshabilitado);
     }
+    if (btnCompartir) btnCompartir.disabled = deshabilitado;
 
     return correquisitosFaltantes;
 }
@@ -309,7 +313,7 @@ function obtenerFechaReportePlan() {
 
 // --- Funciones de exportación a Imagen para Próximos Cursos ---
 
-async function exportarPlanProximoImagen() {
+async function exportarPlanProximoImagen(compartir = false) {
     if (!requiereSesion()) return;
 
     if (!mallaSeleccionada) {
@@ -332,7 +336,8 @@ async function exportarPlanProximoImagen() {
         return;
     }
 
-    const boton = $('btn-exportar-plan');
+    const boton = $(compartir ? 'btn-compartir-plan' : 'btn-exportar-plan');
+    const botonesAccion = [$('btn-exportar-plan'), $('btn-compartir-plan')].filter(Boolean);
     const fechaEl = $('export-plan-fecha');
     const mallaEl = $('export-plan-malla');
     const tbodyEl = $('export-plan-tbody');
@@ -348,11 +353,10 @@ async function exportarPlanProximoImagen() {
         return;
     }
 
-    const textoOriginal = boton?.textContent || 'Exportar plan';
-    if (boton) {
-        boton.textContent = 'Generando imagen...';
-        boton.disabled = true;
-    }
+    const textoOriginal = boton?.textContent || (compartir ? 'Compartir' : 'Exportar plan');
+    const deshabilitadosOriginales = botonesAccion.map(accion => accion.disabled);
+    if (boton) boton.textContent = compartir ? 'Preparando…' : 'Generando imagen…';
+    botonesAccion.forEach(accion => { accion.disabled = true; });
 
     fechaEl.textContent = obtenerFechaReportePlan();
     mallaEl.textContent = obtenerNombreMalla(mallaSeleccionada);
@@ -399,12 +403,18 @@ async function exportarPlanProximoImagen() {
             }
         });
 
-        const enlace = document.createElement('a');
         const nombreMalla = limpiarNombreArchivo(obtenerNombreMalla(mallaSeleccionada));
         const fecha = new Date().toISOString().slice(0, 10);
-        enlace.download = `plan_matricula_${nombreMalla}_${fecha}.png`;
-        enlace.href = canvas.toDataURL('image/png');
-        enlace.click();
+        const nombreArchivo = `plan_matricula_${nombreMalla}_${fecha}.png`;
+        if (compartir) {
+            const resultado = await compartirCanvasComoImagen(canvas, nombreArchivo, 'Plan de matrícula sugerido');
+            if (resultado === 'cancelada') return;
+        } else {
+            const enlace = document.createElement('a');
+            enlace.download = nombreArchivo;
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.click();
+        }
 
         registrarEvento('exportar_plan_proximo_imagen', {
             cursos_exportados: planProximoSeleccionado.length,
@@ -414,9 +424,9 @@ async function exportarPlanProximoImagen() {
         console.error('Error al generar la imagen del plan:', error);
         await mostrarAviso('Error', 'Hubo un problema al generar la imagen del plan. Intenta de nuevo.');
     } finally {
-        if (boton) {
-            boton.textContent = textoOriginal;
-            boton.disabled = false;
-        }
+        if (boton) boton.textContent = textoOriginal;
+        botonesAccion.forEach((accion, indice) => {
+            accion.disabled = deshabilitadosOriginales[indice];
+        });
     }
 }

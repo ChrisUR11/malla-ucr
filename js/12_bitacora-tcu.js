@@ -253,26 +253,40 @@ function crearCanvasResumenTCU({ horas = obtenerTotalHorasTCU(), proyecto = nomb
     return canvas;
 }
 
-function tomarCapturaTCU() {
+async function tomarCapturaTCU(compartir = false) {
     if (!requiereSesion()) return;
-    const boton = $('btn-captura-tcu');
+    const boton = $(compartir ? 'btn-compartir-tcu' : 'btn-captura-tcu');
+    const botonesAccion = [$('btn-captura-tcu'), $('btn-compartir-tcu')].filter(Boolean);
+    const textoOriginal = boton?.textContent;
     if (boton?.disabled) return;
-    if (boton) boton.disabled = true;
+    const deshabilitadosOriginales = botonesAccion.map(accion => accion.disabled);
+    if (boton && compartir) boton.textContent = 'Preparando…';
+    botonesAccion.forEach(accion => { accion.disabled = true; });
     try {
         const canvas = crearCanvasResumenTCU({ proyecto: $('tcu-nombre-proyecto')?.value || nombreTCU });
-        const enlace = document.createElement('a');
         const hoy = new Date();
         const fechaArchivo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-        enlace.href = canvas.toDataURL('image/png');
-        enlace.download = `avance-tcu-${fechaArchivo}.png`;
-        document.body.appendChild(enlace);
-        enlace.click();
-        enlace.remove();
+        const nombreArchivo = `avance-tcu-${fechaArchivo}.png`;
+        if (compartir) {
+            await compartirCanvasComoImagen(canvas, nombreArchivo, 'Avance del TCU');
+        } else {
+            const enlace = document.createElement('a');
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.download = nombreArchivo;
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+        }
     } catch (error) {
         console.error('No se pudo crear la captura del TCU:', error);
         mostrarAviso('No se pudo crear la captura', 'Intenta de nuevo desde este navegador.');
     } finally {
-        if (boton) boton.disabled = false;
+        if (boton) {
+            boton.textContent = textoOriginal;
+        }
+        botonesAccion.forEach((accion, indice) => {
+            accion.disabled = deshabilitadosOriginales[indice];
+        });
     }
 }
 

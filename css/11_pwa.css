@@ -1,0 +1,207 @@
+.boton-compartir-captura {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid #0c5d91;
+    border-radius: 8px;
+    background: #fff;
+    color: #0c5d91;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.boton-compartir-captura:hover {
+    background: #eef7fc;
+}
+
+.boton-compartir-captura:focus-visible,
+.pwa-aviso-actualizacion button:focus-visible {
+    outline: 3px solid #72b6eb;
+    outline-offset: 2px;
+}
+
+.boton-compartir-captura:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.boton-compartir-captura[hidden] {
+    display: none !important;
+}
+
+#modal-resumen .modal-footer {
+    gap: 10px;
+}
+
+#modal-resumen .modal-footer button {
+    min-height: 44px;
+    flex: 1 1 0;
+}
+
+.cursos-periodo-acciones {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.cursos-periodo-acciones button {
+    white-space: nowrap;
+}
+
+.proximos-exportar {
+    align-items: center;
+    gap: 8px;
+}
+
+.proximos-exportar > button {
+    min-height: 44px;
+}
+
+.pwa-aviso-actualizacion {
+    position: fixed;
+    z-index: 4000;
+    right: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: min(480px, calc(100vw - 32px));
+    padding: 16px 18px;
+    border: 1px solid #c8dce9;
+    border-radius: 14px;
+    background: #fff;
+    color: #243746;
+    box-shadow: 0 12px 36px rgba(14, 46, 67, 0.2);
+}
+
+.pwa-aviso-actualizacion[hidden] {
+    display: none !important;
+}
+
+.pwa-aviso-texto {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.pwa-aviso-texto strong {
+    color: #0c5d91;
+    font-size: 0.95rem;
+}
+
+.pwa-aviso-texto span {
+    color: #536b7b;
+    font-size: 0.83rem;
+    line-height: 1.35;
+}
+
+.pwa-aviso-acciones {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.pwa-aviso-acciones button {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.pwa-aviso-despues {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #526b7d;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.pwa-aviso-despues:hover {
+    background: #f1f5f8;
+}
+
+[data-bs-theme="dark"] .boton-compartir-captura {
+    border-color: #71b4df;
+    background: #22333d;
+    color: #c9e7fa;
+}
+
+[data-bs-theme="dark"] .boton-compartir-captura:hover {
+    background: #2d4654;
+}
+
+[data-bs-theme="dark"] .pwa-aviso-actualizacion {
+    border-color: #415968;
+    background: #202c33;
+    color: #e4edf2;
+}
+
+[data-bs-theme="dark"] .pwa-aviso-texto strong {
+    color: #a8d9f8;
+}
+
+[data-bs-theme="dark"] .pwa-aviso-texto span,
+[data-bs-theme="dark"] .pwa-aviso-despues {
+    color: #bdcbd3;
+}
+
+[data-bs-theme="dark"] .pwa-aviso-despues:hover {
+    background: #2e3c45;
+}
+
+@media (max-width: 640px) {
+    .cursos-periodo-acciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .cursos-periodo-acciones button {
+        width: 100%;
+        min-width: 0;
+        padding-inline: 8px;
+    }
+
+    .proximos-exportar > button {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        padding-inline: 10px;
+    }
+
+    .pwa-aviso-actualizacion {
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        width: calc(100vw - 24px);
+        padding: 14px;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 420px) {
+    #modal-resumen .modal-footer {
+        flex-direction: column;
+    }
+
+    #modal-resumen .modal-footer button {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .pwa-aviso-actualizacion {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pwa-aviso-acciones {
+        justify-content: flex-end;
+    }
+}

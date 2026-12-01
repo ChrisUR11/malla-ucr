@@ -225,7 +225,7 @@ function fechaArchivoCursosPeriodo(hoy = new Date()) {
     return `${ano}-${mes}-${dia}`;
 }
 
-async function tomarCapturaCursosPeriodo() {
+async function tomarCapturaCursosPeriodo(compartir = false) {
     if (!requiereSesion() || !mallaSeleccionada) return;
     const cursos = obtenerCursosAprobadosPeriodo();
     if (cursos.length === 0) {
@@ -237,11 +237,13 @@ async function tomarCapturaCursosPeriodo() {
         return;
     }
     const plantilla = rellenarPlantillaCursosPeriodo(cursos);
-    const boton = $('btn-captura-cursos-periodo');
+    const boton = $(compartir ? 'btn-compartir-cursos-periodo' : 'btn-captura-cursos-periodo');
+    const botonesAccion = [$('btn-captura-cursos-periodo'), $('btn-compartir-cursos-periodo')].filter(Boolean);
     if (!plantilla || !boton) return;
     const textoOriginal = boton.textContent;
-    boton.textContent = 'Creando captura…';
-    boton.disabled = true;
+    const deshabilitadosOriginales = botonesAccion.map(accion => accion.disabled);
+    boton.textContent = compartir ? 'Preparando…' : 'Creando captura…';
+    botonesAccion.forEach(accion => { accion.disabled = true; });
     try {
         const canvas = await html2canvas(plantilla, {
             backgroundColor: '#ffffff',
@@ -255,13 +257,19 @@ async function tomarCapturaCursosPeriodo() {
                 copia.style.top = '0';
             }
         });
-        const enlace = document.createElement('a');
         const nombre = typeof limpiarNombreArchivo === 'function'
             ? limpiarNombreArchivo(obtenerNombreMalla(mallaSeleccionada))
             : 'malla';
-        enlace.download = `cursos_periodo_${nombre}_${fechaArchivoCursosPeriodo()}.png`;
-        enlace.href = canvas.toDataURL('image/png');
-        enlace.click();
+        const nombreArchivo = `cursos_periodo_${nombre}_${fechaArchivoCursosPeriodo()}.png`;
+        if (compartir) {
+            const resultado = await compartirCanvasComoImagen(canvas, nombreArchivo, 'Cursos aprobados');
+            if (resultado === 'cancelada') return;
+        } else {
+            const enlace = document.createElement('a');
+            enlace.download = nombreArchivo;
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.click();
+        }
         registrarEvento('capturar_cursos_periodo', {
             cursos_exportados: cursos.length,
             cursos_con_nota: cursos.filter(curso => obtenerNotaNumerica(curso.codigo) !== null).length
@@ -271,7 +279,9 @@ async function tomarCapturaCursosPeriodo() {
         await mostrarAviso('No se pudo crear la captura', 'Ocurrió un problema al crear la imagen. Inténtalo de nuevo.');
     } finally {
         boton.textContent = textoOriginal;
-        boton.disabled = false;
+        botonesAccion.forEach((accion, indice) => {
+            accion.disabled = deshabilitadosOriginales[indice];
+        });
         renderCursosPeriodo();
     }
 }

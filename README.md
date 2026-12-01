@@ -18,6 +18,8 @@ El sitio puede instalarse desde su dirección HTTPS de GitHub Pages. En Android,
 
 La aplicación instalada conserva el mismo origen y la misma configuración de Firebase, por lo que al iniciar sesión con Google recupera la cuenta y los datos existentes. El navegador guarda la interfaz y las librerías estáticas para que la aplicación pueda abrirse sin conexión; iniciar sesión, cargar los datos de la cuenta y sincronizar cambios requiere conexión a internet.
 
+Al publicar una versión nueva, incrementa el sufijo de `CACHE_NAME` en [sw.js](sw.js). Así el navegador instala el caché actualizado y muestra el aviso con la opción de recargar. Los botones **Compartir** aparecen cuando el navegador permite compartir archivos; los botones de descarga se mantienen disponibles.
+
 ## Ejecutar y probar
 
 Sirve la carpeta con un origen estable, por ejemplo `python -m http.server 8000`, y abre `http://localhost:8000`. Para usar Google, el dominio debe estar autorizado en el proyecto Firebase. En producción, usa HTTPS.

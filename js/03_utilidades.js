@@ -477,3 +477,58 @@ function mostrarToast(mensaje) {
         setTimeout(() => toast.remove(), 300); // 300ms es lo que dura la animación de salida
     }, 3000);
 }
+
+
+function puedeCompartirCapturas() {
+    if (!window.isSecureContext || typeof navigator.share !== 'function' ||
+        typeof navigator.canShare !== 'function' || typeof File !== 'function') return false;
+
+    try {
+        const archivoPrueba = new File([new Blob(['captura'])], 'captura.png', { type: 'image/png' });
+        return navigator.canShare({ files: [archivoPrueba] });
+    } catch (error) {
+        return false;
+    }
+}
+
+function descargarBlob(blob, nombreArchivo) {
+    const enlace = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function compartirCanvasComoImagen(canvas, nombreArchivo, titulo) {
+    if (!canvas || typeof canvas.toBlob !== 'function') {
+        throw new Error('El navegador no permite preparar la imagen para compartir.');
+    }
+
+    const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(imagen => imagen
+            ? resolve(imagen)
+            : reject(new Error('No se pudo preparar la imagen.')), 'image/png');
+    });
+
+    if (!puedeCompartirCapturas()) {
+        descargarBlob(blob, nombreArchivo);
+        mostrarToast('Este dispositivo no permite compartir la imagen; se descargó el archivo.');
+        return 'descargada';
+    }
+
+    const archivo = new File([blob], nombreArchivo, { type: 'image/png' });
+    try {
+        await navigator.share({ files: [archivo], title: titulo });
+        return 'compartida';
+    } catch (error) {
+        if (error?.name === 'AbortError') return 'cancelada';
+
+        console.warn('No se pudo abrir el menú para compartir la captura:', error);
+        descargarBlob(blob, nombreArchivo);
+        mostrarToast('No se pudo compartir; la imagen se descargó.');
+        return 'descargada';
+    }
+}

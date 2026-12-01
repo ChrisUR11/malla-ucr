@@ -23,9 +23,10 @@ function cerrarModalResumen() {
 }
 
 // --- Exportar resumen como imagen ---
-async function exportarResumenImagen() {
+async function exportarResumenImagen(compartir = false) {
     const areaAExportar = $('area-resumen-exportar');
-    const boton = $('btn-exportar-resumen');
+    const boton = $(compartir ? 'btn-compartir-resumen' : 'btn-exportar-resumen');
+    const botonesAccion = [$('btn-exportar-resumen'), $('btn-compartir-resumen')].filter(Boolean);
 
     if (!areaAExportar || !boton) return;
     if (typeof html2canvas !== 'function') {
@@ -34,8 +35,9 @@ async function exportarResumenImagen() {
     }
 
     const textoOriginal = boton.textContent;
-    boton.textContent = 'Generando imagen...';
-    boton.disabled = true;
+    const deshabilitadosOriginales = botonesAccion.map(accion => accion.disabled);
+    boton.textContent = compartir ? 'Preparando…' : 'Generando imagen…';
+    botonesAccion.forEach(accion => { accion.disabled = true; });
 
     try {
         const canvas = await html2canvas(areaAExportar, {
@@ -43,15 +45,22 @@ async function exportarResumenImagen() {
             scale: 2
         });
 
-        const enlace = document.createElement('a');
-        enlace.download = 'Resumen_Academico_MallasUCR.png';
-        enlace.href = canvas.toDataURL('image/png');
-        enlace.click();
+        const nombreArchivo = 'Resumen_Academico_MallasUCR.png';
+        if (compartir) {
+            await compartirCanvasComoImagen(canvas, nombreArchivo, 'Resumen académico');
+        } else {
+            const enlace = document.createElement('a');
+            enlace.download = nombreArchivo;
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.click();
+        }
     } catch (error) {
         console.error('Error al generar la imagen:', error);
         await mostrarAviso('Error', 'Hubo un problema al generar la imagen. Intenta de nuevo.');
     } finally {
         boton.textContent = textoOriginal;
-        boton.disabled = false;
+        botonesAccion.forEach((accion, indice) => {
+            accion.disabled = deshabilitadosOriginales[indice];
+        });
     }
 }

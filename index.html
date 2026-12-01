@@ -252,6 +252,10 @@
                         onclick="exportarPlanProximoImagen()">
                         Exportar plan
                     </button>
+                    <button type="button" id="btn-compartir-plan" class="boton-compartir-captura"
+                        data-compartir-captura hidden onclick="exportarPlanProximoImagen(true)">
+                        Compartir
+                    </button>
                 </div>
             </div>
         </div>
@@ -325,7 +329,11 @@
             </div>
             <div class="cursos-periodo-pie">
                 <p id="cursos-periodo-resumen" aria-live="polite">0 cursos seleccionados</p>
-                <button id="btn-captura-cursos-periodo" class="btn-guardar" type="button" onclick="tomarCapturaCursosPeriodo()">Tomar captura</button>
+                <div class="cursos-periodo-acciones">
+                    <button id="btn-captura-cursos-periodo" class="btn-guardar" type="button" onclick="tomarCapturaCursosPeriodo()">Descargar captura</button>
+                    <button id="btn-compartir-cursos-periodo" class="boton-compartir-captura" type="button"
+                        data-compartir-captura hidden onclick="tomarCapturaCursosPeriodo(true)">Compartir</button>
+                </div>
             </div>
         </div>
     </div>
@@ -379,9 +387,12 @@
 
             <!-- Botón para exportar la imagen -->
             <div class="modal-footer">
-                <button id="btn-exportar-resumen" class="btn-guardar" onclick="exportarResumenImagen()"
-                    style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
-                    Descargar como Imagen
+                <button id="btn-exportar-resumen" class="btn-guardar" onclick="exportarResumenImagen()">
+                    Descargar imagen
+                </button>
+                <button id="btn-compartir-resumen" class="boton-compartir-captura" type="button"
+                    data-compartir-captura hidden onclick="exportarResumenImagen(true)">
+                    Compartir
                 </button>
             </div>
         </div>
@@ -414,6 +425,10 @@
                                     <circle cx="12" cy="13" r="3.5" />
                                 </svg>
                                 Tomar captura
+                            </button>
+                            <button id="btn-compartir-tcu" class="boton-compartir-captura" type="button"
+                                data-compartir-captura hidden onclick="tomarCapturaTCU(true)">
+                                Compartir
                             </button>
                         </div>
                     </div>
@@ -642,6 +657,17 @@
     <script src="js/22_motivacion.js"></script>
     <script src="js/23_cursos-periodo.js?v=capturas-4"></script>
     <script src="js/17_app.js"></script>
+    <aside id="pwa-aviso-actualizacion" class="pwa-aviso-actualizacion" role="status" aria-live="polite" hidden>
+        <div class="pwa-aviso-texto">
+            <strong>Hay una actualización</strong>
+            <span>Recarga para aplicar los cambios.</span>
+        </div>
+        <div class="pwa-aviso-acciones">
+            <button id="pwa-actualizacion-despues" class="pwa-aviso-despues" type="button">Ahora no</button>
+            <button id="pwa-actualizar-ahora" class="btn-guardar" type="button">Actualizar</button>
+        </div>
+    </aside>
+
     <script src="js/24_pwa.js"></script>
 
 </body>
