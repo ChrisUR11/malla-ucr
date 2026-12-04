@@ -8,6 +8,12 @@ let guardandoFechasTCU = false;
 let versionGuardadoFechasTCU = 0;
 let plazoTCUEnEdicion = null;
 
+function obtenerMetaHorasBitacoraTCU(plazo) {
+    if (typeof obtenerMetaHorasTCU === 'function') return obtenerMetaHorasTCU(plazo);
+    if (Number(plazo?.totalHoras) === 150) return 150;
+    return typeof TOTAL_HORAS_TCU === 'number' ? TOTAL_HORAS_TCU : 300;
+}
+
 function invalidarGuardadoBitacoraTCU() {
     versionGuardadoBitacoraTCU += 1;
     guardandoBitacoraTCU = false;
@@ -177,8 +183,9 @@ function crearCanvasResumenTCU({ horas = obtenerTotalHorasTCU(), proyecto = nomb
 
     const valorHoras = Number(horas);
     const horasRegistradas = Number.isFinite(valorHoras) ? Math.max(0, valorHoras) : 0;
-    const horasRestantes = Math.max(0, TOTAL_HORAS_TCU - horasRegistradas);
-    const porcentajeHoras = Math.min(100, horasRegistradas / TOTAL_HORAS_TCU * 100);
+    const metaHoras = obtenerMetaHorasBitacoraTCU(plazo);
+    const horasRestantes = Math.max(0, metaHoras - horasRegistradas);
+    const porcentajeHoras = Math.min(100, horasRegistradas / metaHoras * 100);
 
     contexto.fillStyle = '#ffffff';
     contexto.fillRect(0, 0, canvas.width, canvas.height);
@@ -205,7 +212,7 @@ function crearCanvasResumenTCU({ horas = obtenerTotalHorasTCU(), proyecto = nomb
     const anchoHoras = contexto.measureText(textoHoras).width;
     contexto.fillStyle = '#365b6d';
     contexto.font = `400 27px ${fuente}`;
-    contexto.fillText(`de ${TOTAL_HORAS_TCU} horas totales`, 110 + anchoHoras, yHoras + 145);
+    contexto.fillText(`de ${metaHoras} horas totales`, 110 + anchoHoras, yHoras + 145);
 
     dibujarCajaCapturaTCU(contexto, 108, yHoras + 197, 984, 16, 8, '#c9ddce');
     if (porcentajeHoras > 0) {
@@ -291,12 +298,15 @@ async function tomarCapturaTCU(compartir = false) {
 }
 
 function renderResumenTCU(totalHoras = null) {
+    const metaHoras = obtenerMetaHorasBitacoraTCU();
     const horas = Math.max(0, Number.isFinite(totalHoras) ? totalHoras : obtenerTotalHorasTCU());
-    const horasRestantes = Math.max(0, TOTAL_HORAS_TCU - horas);
-    const porcentajeHoras = Math.min(100, (horas / TOTAL_HORAS_TCU) * 100);
+    const horasRestantes = Math.max(0, metaHoras - horas);
+    const porcentajeHoras = Math.min(100, (horas / metaHoras) * 100);
     setText('tcu-horas-total', formatearHoras(horas));
-    setText('tcu-horas-porcentaje', `${formatearPorcentajeTCU(porcentajeHoras)}% de ${TOTAL_HORAS_TCU} horas totales`);
+    setText('tcu-horas-porcentaje', `${formatearPorcentajeTCU(porcentajeHoras)}% de ${metaHoras} horas totales`);
     setText('tcu-horas-restantes', `Restantes: ${formatearHoras(horasRestantes)} ${horasRestantes === 1 ? 'hora' : 'horas'}`);
+    const inputHoras = $('tcu-horas');
+    if (inputHoras) inputHoras.max = String(metaHoras);
     const barraHoras = $('tcu-progress-fill');
     if (barraHoras) barraHoras.style.width = `${porcentajeHoras}%`;
 
@@ -337,14 +347,18 @@ function renderResumenTCU(totalHoras = null) {
     const quitarFechas = $('tcu-quitar-fechas');
     if (quitarFechas) quitarFechas.hidden = !plazoTCU.inicio && !plazoTCU.limite;
     if (botonFechas) {
-        botonFechas.textContent = editor && !editor.hidden ? 'Cerrar fechas' : resumen ? 'Editar fechas' : 'Definir fechas';
+        botonFechas.textContent = editor && !editor.hidden
+            ? 'Cerrar configuración'
+            : resumen ? 'Editar fechas y meta' : 'Configurar fechas y meta';
         botonFechas.setAttribute('aria-expanded', editor && !editor.hidden ? 'true' : 'false');
     }
     if (editor?.hidden) {
         const inicio = $('tcu-fecha-inicio');
         const limite = $('tcu-fecha-limite');
+        const meta = $('tcu-meta-horas');
         if (inicio) inicio.value = plazoTCU.inicio;
         if (limite) limite.value = plazoTCU.limite;
+        if (meta) meta.value = String(obtenerMetaHorasTCU());
     }
 }
 
@@ -355,11 +369,16 @@ function alternarEditorFechasTCU() {
         cerrarEditorFechasTCU();
         return;
     }
-    plazoTCUEnEdicion = normalizarPlazoTCU(plazoTCU);
+    plazoTCUEnEdicion = {
+        ...normalizarPlazoTCU(plazoTCU),
+        totalHoras: obtenerMetaHorasBitacoraTCU()
+    };
     const inicio = $('tcu-fecha-inicio');
     const limite = $('tcu-fecha-limite');
+    const meta = $('tcu-meta-horas');
     if (inicio) inicio.value = plazoTCUEnEdicion.inicio;
     if (limite) limite.value = plazoTCUEnEdicion.limite;
+    if (meta) meta.value = String(plazoTCUEnEdicion.totalHoras);
     editor.hidden = false;
     renderResumenTCU();
     if (typeof inicio?.focus === 'function') inicio.focus();
@@ -386,6 +405,7 @@ async function guardarFechasTCU() {
     if (!requiereSesion() || guardandoFechasTCU) return;
     const inicio = $('tcu-fecha-inicio')?.value || '';
     const limite = $('tcu-fecha-limite')?.value || '';
+    const metaHoras = Number($('tcu-meta-horas')?.value) === 150 ? 150 : TOTAL_HORAS_TCU;
     const quitandoFechas = !inicio && !limite;
     if (!quitandoFechas && (!fechaValida(inicio) || !fechaValida(limite))) {
         await mostrarAviso('Fechas incompletas', 'Ingresa una fecha de matrícula y una fecha límite válidas.');
@@ -395,11 +415,25 @@ async function guardarFechasTCU() {
         await mostrarAviso('Plazo inválido', 'La fecha límite debe ser posterior a la fecha de matrícula.');
         return;
     }
+    const horasYaRegistradas = bitacoraTCU.reduce((total, entrada) => {
+        const horas = Number(entrada.horas);
+        return total + (Number.isFinite(horas) ? horas : 0);
+    }, 0);
+    if (horasYaRegistradas > metaHoras) {
+        await mostrarAviso(
+            'Meta de horas incompatible',
+            `Ya registraste ${formatearHoras(horasYaRegistradas)} horas. Para usar una meta de ${metaHoras}, primero ajusta los registros que superan ese límite.`
+        );
+        return;
+    }
 
     const uid = usuarioActual.uid;
     const sesionInicial = versionSesion;
-    const anterior = plazoTCUEnEdicion || normalizarPlazoTCU(plazoTCU);
-    const nuevo = { inicio, limite };
+    const anterior = plazoTCUEnEdicion || {
+        ...normalizarPlazoTCU(plazoTCU),
+        totalHoras: obtenerMetaHorasBitacoraTCU()
+    };
+    const nuevo = { inicio, limite, totalHoras: metaHoras };
     const boton = $('tcu-guardar-fechas');
     guardandoFechasTCU = true;
     const versionOperacion = ++versionGuardadoFechasTCU;
@@ -407,10 +441,17 @@ async function guardarFechasTCU() {
     try {
         const resultado = await transaccionDatosUsuario(remoto => {
             const plazoRemoto = normalizarPlazoTCU(remoto.plazoTCU);
-            if (plazoRemoto.inicio !== anterior.inicio || plazoRemoto.limite !== anterior.limite) {
+            const metaRemota = Number(remoto.totalHorasTCU) === 150 ? 150 : plazoRemoto.totalHoras;
+            if (plazoRemoto.inicio !== anterior.inicio || plazoRemoto.limite !== anterior.limite ||
+                metaRemota !== anterior.totalHoras) {
                 throw crearErrorConflicto('Las fechas del TCU cambiaron en otra pestaña. Cierra y vuelve a abrir el editor para revisar el plazo actualizado.');
             }
-            return { plazoTCU: nuevo };
+            const horasRemotas = (Array.isArray(remoto.bitacoraTCU) ? remoto.bitacoraTCU : [])
+                .reduce((total, entrada) => total + (Number(entrada.horas) || 0), 0);
+            if (horasRemotas > metaHoras) {
+                throw crearErrorConflicto(`La bitácora ya supera las ${metaHoras} horas en otra pestaña. Revisa los registros antes de cambiar la meta.`);
+            }
+            return { plazoTCU: nuevo, totalHorasTCU: metaHoras };
         });
         if (usuarioActual?.uid !== uid || versionSesion !== sesionInicial ||
             versionGuardadoFechasTCU !== versionOperacion) return;
@@ -563,8 +604,9 @@ async function agregarEntradaTCU() {
         return;
     }
 
-    if (horas > TOTAL_HORAS_TCU) {
-        mostrarAviso('Horas excedidas', 'Las horas de una sola entrada no pueden superar las 300 horas del TCU.');
+    const metaHoras = obtenerMetaHorasBitacoraTCU();
+    if (horas > metaHoras) {
+        mostrarAviso('Horas excedidas', `Una actividad no puede superar las ${metaHoras} horas de la meta del TCU.`);
         return;
     }
 
@@ -579,8 +621,8 @@ async function agregarEntradaTCU() {
         return total + (Number.isFinite(numero) ? numero : 0);
     }, 0);
 
-    if (totalActual + horas > TOTAL_HORAS_TCU) {
-        mostrarAviso('Límite de TCU', 'El total de horas no puede superar las 300 horas del TCU.');
+    if (totalActual + horas > metaHoras) {
+        mostrarAviso('Límite de TCU', `El total no puede superar las ${metaHoras} horas de la meta del TCU.`);
         return;
     }
 

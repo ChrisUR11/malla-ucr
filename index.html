@@ -458,7 +458,7 @@
                                     </div>
                                     <button id="tcu-boton-fechas" class="tcu-btn-fechas" type="button"
                                         aria-controls="tcu-editor-fechas" aria-expanded="false"
-                                        onclick="alternarEditorFechasTCU()">Definir fechas</button>
+                                        onclick="alternarEditorFechasTCU()">Configurar fechas y meta</button>
                                 </div>
                                 <div class="tcu-resumen-barra"><div id="tcu-dias-fill"></div></div>
                                 <p id="tcu-dias-porcentaje">Ingresa tus fechas para calcular los días.</p>
@@ -478,10 +478,16 @@
                                         <label for="tcu-fecha-limite">Fecha límite de finalización
                                             <input id="tcu-fecha-limite" type="date">
                                         </label>
+                                        <label class="tcu-meta-horas" for="tcu-meta-horas">Meta de horas del TCU
+                                            <select id="tcu-meta-horas">
+                                                <option value="300">300 horas</option>
+                                                <option value="150">150 horas</option>
+                                            </select>
+                                        </label>
                                     </div>
                                     <div class="tcu-editor-fechas-acciones">
                                         <button id="tcu-guardar-fechas" class="btn-guardar" type="button"
-                                            onclick="guardarFechasTCU()">Guardar fechas</button>
+                                            onclick="guardarFechasTCU()">Guardar configuración</button>
                                         <button class="btn-secundario" type="button" onclick="cerrarEditorFechasTCU()">Cancelar</button>
                                         <button id="tcu-quitar-fechas" class="btn-secundario tcu-quitar-fechas" type="button"
                                             hidden onclick="quitarFechasTCU()">Quitar fechas</button>

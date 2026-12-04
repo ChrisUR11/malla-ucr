@@ -50,7 +50,8 @@ async function guardarMallaSeleccionada() {
         estadoCursos: {},
         bitacoraTCU: [],
         nombreTCU: '',
-        plazoTCU: { inicio: '', limite: '' },
+        plazoTCU: { inicio: '', limite: '', totalHoras: TOTAL_HORAS_TCU },
+        totalHorasTCU: TOTAL_HORAS_TCU,
         actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
     };
 
@@ -66,7 +67,8 @@ async function guardarMallaSeleccionada() {
     estadoCursos = {};
     bitacoraTCU = [];
     nombreTCU = '';
-    plazoTCU = { inicio: '', limite: '' };
+    plazoTCU = { inicio: '', limite: '', totalHoras: TOTAL_HORAS_TCU };
+    totalHorasRequeridasTCU = TOTAL_HORAS_TCU;
     editandoTCUIndex = -1;
     limpiarFormularioTCU();
 

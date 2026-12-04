@@ -1,6 +1,7 @@
 // --- Variables Globales ---
 let nombreTCU = '';
-let plazoTCU = { inicio: '', limite: '' };
+let plazoTCU = { inicio: '', limite: '', totalHoras: 300 };
+let totalHorasRequeridasTCU = 300;
 let temaOscuro = false;
 const colasGuardadoPorUsuario = new Map();
 const ultimaRevisionCuentaPorUsuario = new Map();
@@ -16,8 +17,14 @@ function normalizarPlazoTCU(valor) {
     const fechas = valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : {};
     return {
         inicio: typeof fechas.inicio === 'string' ? fechas.inicio : '',
-        limite: typeof fechas.limite === 'string' ? fechas.limite : ''
+        limite: typeof fechas.limite === 'string' ? fechas.limite : '',
+        totalHoras: Number(fechas.totalHoras) === 150 ? 150 : TOTAL_HORAS_TCU
     };
+}
+
+function obtenerMetaHorasTCU(plazo = plazoTCU) {
+    if (Number(totalHorasRequeridasTCU) === 150) return 150;
+    return Number(plazo?.totalHoras) === 150 ? 150 : TOTAL_HORAS_TCU;
 }
 
 function sonDatosIguales(a, b) {
@@ -112,6 +119,7 @@ async function guardarDatosEnFirebase(datosParaGuardar) {
     if ('estadoCursos' in datos) datos.estadoCursos = copiarDatos(datos.estadoCursos);
     if ('bitacoraTCU' in datos) datos.bitacoraTCU = copiarDatos(datos.bitacoraTCU);
     if ('plazoTCU' in datos) datos.plazoTCU = normalizarPlazoTCU(datos.plazoTCU);
+    if ('totalHorasTCU' in datos) datos.totalHorasTCU = Number(datos.totalHorasTCU) === 150 ? 150 : TOTAL_HORAS_TCU;
     return Boolean(await transaccionDatosUsuario(() => datos));
 }
 
@@ -153,8 +161,10 @@ async function mutarBitacoraEnFirebase({ tipo, entrada, anterior }) {
             else throw new Error('Operación de bitácora desconocida.');
         }
         const totalHoras = lista.reduce((total, item) => total + Number(item.horas || 0), 0);
-        if (!Number.isFinite(totalHoras) || totalHoras > TOTAL_HORAS_TCU) {
-            throw crearErrorConflicto('El total de horas supera 300 tras los cambios de otra pestaña. Revisa la bitácora actualizada.');
+        const metaHorasTCU = Number(remoto.totalHorasTCU) === 150
+            ? 150 : normalizarPlazoTCU(remoto.plazoTCU).totalHoras;
+        if (!Number.isFinite(totalHoras) || totalHoras > metaHorasTCU) {
+            throw crearErrorConflicto(`El total de horas supera la meta de ${metaHorasTCU} tras los cambios de otra pestaña. Revisa la bitácora actualizada.`);
         }
         return { bitacoraTCU: lista };
     });
@@ -190,11 +200,13 @@ function aplicarDatosCuentaRemotos(datos) {
     const bitacoraAnterior = bitacoraTCU;
     const plazoAnterior = plazoTCU;
     const nombreAnterior = nombreTCU;
+    const metaHorasAnterior = totalHorasRequeridasTCU;
     estadoCursos = datos.estadoCursos && typeof datos.estadoCursos === 'object' &&
         !Array.isArray(datos.estadoCursos) ? copiarDatos(datos.estadoCursos) : {};
     bitacoraTCU = Array.isArray(datos.bitacoraTCU) ? copiarDatos(datos.bitacoraTCU) : [];
     nombreTCU = typeof datos.nombreTCU === 'string' ? datos.nombreTCU : '';
     plazoTCU = normalizarPlazoTCU(datos.plazoTCU);
+    totalHorasRequeridasTCU = Number(datos.totalHorasTCU) === 150 ? 150 : plazoTCU.totalHoras;
     temaOscuro = datos.temaOscuro === true;
     aplicarTemaVisual();
     if (typeof sincronizarOptativas === 'function') sincronizarOptativas();
@@ -205,11 +217,12 @@ function aplicarDatosCuentaRemotos(datos) {
     const modalTCUAbierto = document.getElementById('modal-tcu')?.style.display === 'flex';
     const cambioBitacora = !sonDatosIguales(bitacoraAnterior, bitacoraTCU);
     const cambioPlazo = !sonDatosIguales(plazoAnterior, plazoTCU);
+    const cambioMetaHoras = metaHorasAnterior !== totalHorasRequeridasTCU;
     const cambioNombre = nombreAnterior !== nombreTCU;
     if (modalTCUAbierto && cambioBitacora && typeof renderBitacoraTCU === 'function') {
         renderBitacoraTCU();
     }
-    if (modalTCUAbierto && (cambioBitacora || cambioPlazo || cambioNombre) &&
+    if (modalTCUAbierto && (cambioBitacora || cambioPlazo || cambioMetaHoras || cambioNombre) &&
         typeof renderResumenTCU === 'function') renderResumenTCU();
     const inputNombre = document.getElementById('tcu-nombre-proyecto');
     if (inputNombre && document.activeElement !== inputNombre) {
@@ -300,7 +313,8 @@ function reiniciarEstadoLocal({ mostrarSeleccion = true } = {}) {
     estadoCursos = {};
     bitacoraTCU = [];
     nombreTCU = '';
-    plazoTCU = { inicio: '', limite: '' };
+    plazoTCU = { inicio: '', limite: '', totalHoras: TOTAL_HORAS_TCU };
+    totalHorasRequeridasTCU = TOTAL_HORAS_TCU;
     temaOscuro = false;
     editandoTCUIndex = -1;
 

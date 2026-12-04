@@ -20,7 +20,8 @@ async function restablecerMisDatos() {
         estadoCursos: {},
         bitacoraTCU: [],
         nombreTCU: '',
-        plazoTCU: { inicio: '', limite: '' }
+        plazoTCU: { inicio: '', limite: '', totalHoras: TOTAL_HORAS_TCU },
+        totalHorasTCU: TOTAL_HORAS_TCU
     });
 
     if (!guardado || usuarioActual?.uid !== uid || versionSesion !== versionInicial) return;
@@ -28,7 +29,8 @@ async function restablecerMisDatos() {
     estadoCursos = {};
     bitacoraTCU = [];
     nombreTCU = '';
-    plazoTCU = { inicio: '', limite: '' };
+    plazoTCU = { inicio: '', limite: '', totalHoras: TOTAL_HORAS_TCU };
+    totalHorasRequeridasTCU = TOTAL_HORAS_TCU;
     editandoTCUIndex = -1;
     limpiarFormularioTCU();
 

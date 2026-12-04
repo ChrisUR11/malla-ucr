@@ -284,7 +284,12 @@
     font-weight: 600;
 }
 
-.tcu-editor-fechas-campos input {
+.tcu-editor-fechas-campos .tcu-meta-horas {
+    grid-column: 1 / -1;
+}
+
+.tcu-editor-fechas-campos input,
+.tcu-editor-fechas-campos select {
     width: 100%;
     min-width: 0;
     padding: 9px;
@@ -855,7 +860,8 @@ Botón TCU bloqueado
 [data-bs-theme="dark"] .tcu-proyecto input,
 [data-bs-theme="dark"] .tcu-campo input,
 [data-bs-theme="dark"] .tcu-campo textarea,
-[data-bs-theme="dark"] .tcu-editor-fechas input {
+[data-bs-theme="dark"] .tcu-editor-fechas input,
+[data-bs-theme="dark"] .tcu-editor-fechas select {
     background: #263238;
     border-color: #546e7a;
     color: #eceff1;
