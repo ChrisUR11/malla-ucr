@@ -34,6 +34,7 @@
 }
 
 .toast-logro {
+    bottom: 76px;
     display: grid;
     gap: 4px;
     max-width: min(420px, calc(100vw - 32px));
@@ -43,6 +44,12 @@
     background: #173f56;
     color: #fff;
     text-align: left;
+}
+
+@media (max-width: 600px) {
+    .toast-logro {
+        bottom: calc(72px + env(safe-area-inset-bottom));
+    }
 }
 
 .toast-logro strong {

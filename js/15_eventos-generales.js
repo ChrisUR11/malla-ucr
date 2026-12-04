@@ -112,7 +112,15 @@ function gestionarTecladoModales(evento) {
     if (evento.key !== 'Escape' && evento.key !== 'Tab') return;
 
     const modal = obtenerModalVisibleSuperior();
-    if (!modal) return;
+    if (!modal) {
+        const menu = $('menu-dropdown');
+        if (evento.key === 'Escape' && menu?.classList.contains('abierto')) {
+            evento.preventDefault();
+            cerrarMenuUsuario();
+            $('btn-menu')?.focus();
+        }
+        return;
+    }
 
     if (evento.key === 'Escape') {
         const accionesCerrar = {

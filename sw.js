@@ -1,4 +1,4 @@
-const CACHE_NAME = "malla-ucr-shell-v4";
+const CACHE_NAME = "malla-ucr-shell-v5";
 const APP_SCOPE = self.registration.scope;
 const CDN_ASSETS = [
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
@@ -52,6 +52,7 @@ const SHELL_FILES = [
   "./js/22_motivacion.js",
   "./js/23_cursos-periodo.js",
   "./js/24_pwa.js",
+  "./js/25_respaldo-cuenta.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

@@ -27,6 +27,14 @@ Sirve la carpeta con un origen estable, por ejemplo `python -m http.server 8000`
 
 Ejecuta `node --test tests/*.test.cjs` para validar los datos de las mallas y la lógica de cursos y exportación. Verifica además en el navegador el inicio de sesión, dos pestañas editando cursos diferentes, la bitácora con fotos, la migración de fotos antiguas, el cambio de malla y la vista móvil.
 
+## Respaldo
+
+Desde el menú de usuario puedes descargar un archivo JSON con la malla, estados y notas de cursos, bitácora, fechas y meta del TCU, tema visual y fotos de la bitácora. Si el archivo supera 20 MB o no se pueden leer fotos locales pendientes, la app ofrece crear uno más pequeño sin fotos. El archivo no contiene credenciales de Google; guárdalo en un lugar seguro porque incluye datos personales.
+
+Para restaurarlo, inicia sesión en la cuenta que lo recibirá y elige **Restaurar respaldo**. La app valida el archivo antes de reemplazar los datos y pide confirmación. Las fotos del respaldo se agregan; las fotos actuales asociadas a actividades que sigan en la bitácora se conservan. La cuenta de Google no cambia.
+
+La interfaz admite teclado, muestra foco visible y respeta la preferencia de reducir movimiento. Los controles de avance exponen sus porcentajes a lectores de pantalla y los avisos breves se anuncian como estados accesibles.
+
 ## Reglas de Firestore
 
 [firestore.rules](firestore.rules) es la fuente de reglas desplegable y [firebase.json](firebase.json) la vincula con Firebase CLI. El documento `usuarios/{uid}` y su subcolección `fotosTCU` requieren acceso exclusivo del usuario autenticado. Las reglas exigen una revisión creciente en el documento principal y limitan los campos y bytes de cada foto; la aplicación controla el máximo de cinco fotos por actividad.

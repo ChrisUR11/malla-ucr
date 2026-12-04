@@ -133,7 +133,9 @@ function actualizarResumenAcademico() {
     const progressBar = $('progress-bar-fill');
 
     if (progressBar) {
-        progressBar.style.width = `${resumen.porcentajeAvance}%`;
+        const porcentaje = Math.max(0, Math.min(100, resumen.porcentajeAvance));
+        progressBar.style.width = `${porcentaje}%`;
+        progressBar.setAttribute('aria-valuenow', porcentaje.toFixed(1));
     }
 }
 
@@ -286,6 +288,7 @@ function renderMalla() {
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = Boolean(estado.aprobado);
+            checkbox.setAttribute('aria-label', `Marcar ${curso.nombre} (${curso.codigo}) como aprobado`);
             checkbox.addEventListener('change', () => toggleCurso(curso.codigo, checkbox.checked));
 
             const nombre = document.createElement('span');
@@ -336,6 +339,7 @@ function renderMalla() {
                 const btnNota = document.createElement('button');
                 btnNota.type = 'button';
                 btnNota.className = 'btn-nota';
+                btnNota.setAttribute('aria-label', `Editar nota de ${curso.nombre} (${curso.codigo})`);
 
                 const tieneNota = tieneNotaRegistrada(curso.codigo);
 

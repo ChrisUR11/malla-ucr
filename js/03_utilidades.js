@@ -196,7 +196,10 @@ function alternarMenuUsuario() {
     if (!menu) return;
 
     menu.classList.toggle('abierto');
-    $('btn-menu')?.setAttribute('aria-expanded', String(menu.classList.contains('abierto')));
+    const abierto = menu.classList.contains('abierto');
+    const boton = $('btn-menu');
+    boton?.setAttribute('aria-expanded', String(abierto));
+    boton?.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
     menu.setAttribute('aria-hidden', String(!menu.classList.contains('abierto')));
 }
 
@@ -208,7 +211,9 @@ function cerrarMenuUsuario() {
         menu.setAttribute('aria-hidden', 'true');
     }
 
-    $('btn-menu')?.setAttribute('aria-expanded', 'false');
+    const boton = $('btn-menu');
+    boton?.setAttribute('aria-expanded', 'false');
+    boton?.setAttribute('aria-label', 'Abrir menú');
 }
 
 async function abrirCambioMallaDesdeMenu() {
@@ -460,13 +465,16 @@ function limpiarFormularioTCU() {
 // --- Notificaciones sutiles (Toasts) ---
 function mostrarToast(mensaje) {
     // Evitar que se acumulen muchos mensajes si le das clic rápido
-    const toastsPrevios = document.querySelectorAll('.toast-notificacion');
+    const toastsPrevios = document.querySelectorAll('.toast-notificacion:not(.toast-logro)');
     toastsPrevios.forEach(t => t.remove());
 
     // Crear la burbuja
     const toast = document.createElement('div');
     toast.className = 'toast-notificacion';
     toast.textContent = mensaje;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
 
     // Agregarlo a la pantalla
     document.body.appendChild(toast);

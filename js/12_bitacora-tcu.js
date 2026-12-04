@@ -308,7 +308,9 @@ function renderResumenTCU(totalHoras = null) {
     const inputHoras = $('tcu-horas');
     if (inputHoras) inputHoras.max = String(metaHoras);
     const barraHoras = $('tcu-progress-fill');
+    const barraHorasTrack = barraHoras?.parentElement;
     if (barraHoras) barraHoras.style.width = `${porcentajeHoras}%`;
+    if (barraHorasTrack) barraHorasTrack.setAttribute('aria-valuenow', porcentajeHoras.toFixed(1));
 
     const resumen = calcularResumenPlazoTCU(plazoTCU);
     const numeroDias = $('tcu-dias-transcurridos');
@@ -318,8 +320,10 @@ function renderResumenTCU(totalHoras = null) {
     if (detalle) detalle.hidden = !resumen;
     if (vacio) vacio.hidden = Boolean(resumen);
     const barraDias = $('tcu-dias-fill');
-    if (barraDias) barraDias.style.width = resumen
-        ? `${Math.min(100, (resumen.diasTranscurridos / resumen.totalDias) * 100)}%` : '0%';
+    const porcentajeDias = resumen
+        ? Math.min(100, (resumen.diasTranscurridos / resumen.totalDias) * 100) : 0;
+    if (barraDias) barraDias.style.width = `${porcentajeDias}%`;
+    if (barraDias?.parentElement) barraDias.parentElement.setAttribute('aria-valuenow', porcentajeDias.toFixed(1));
 
     if (resumen) {
         setText('tcu-dias-transcurridos', String(resumen.diasTranscurridos));
