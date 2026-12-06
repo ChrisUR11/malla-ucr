@@ -157,14 +157,7 @@ function obtenerCursosSeleccionadosCalculadora() {
 }
 
 function actualizarResumenSeleccionCalculadora() {
-    const seleccionados = obtenerCursosSeleccionadosCalculadora();
-
-    const totalCreditos = seleccionados.reduce((total, curso) => {
-        return total + curso.creditos;
-    }, 0);
-
-    setText('calculadora-cursos-seleccionados', seleccionados.length);
-    setText('calculadora-creditos-seleccionados', totalCreditos);
+    calcularPromedioSeleccionado();
 }
 
 function seleccionarTodosCalculadora() {
@@ -173,7 +166,6 @@ function seleccionarTodosCalculadora() {
     });
 
     actualizarResumenSeleccionCalculadora();
-    calcularPromedioSeleccionado();
 }
 
 function limpiarSeleccionCalculadora() {
@@ -181,9 +173,7 @@ function limpiarSeleccionCalculadora() {
         check.checked = false;
     });
 
-    setText('calculadora-promedio-resultado', '0,00');
-    setText('calculadora-cursos-seleccionados', 0);
-    setText('calculadora-creditos-seleccionados', 0);
+    actualizarResumenSeleccionCalculadora();
 }
 
 function calcularPromedioSeleccionado() {
@@ -209,35 +199,4 @@ function calcularPromedioSeleccionado() {
     setText('calculadora-promedio-resultado', formatearPromedioCalculadora(promedio));
     setText('calculadora-cursos-seleccionados', seleccionados.length);
     setText('calculadora-creditos-seleccionados', sumaCreditos);
-
-    registrarEvento('calcular_promedio_manual', {
-        cursos_seleccionados: seleccionados.length,
-        creditos_seleccionados: sumaCreditos,
-        promedio_calculado: Number(promedio.toFixed(2))
-    });
-
-    // --- NUEVO: Scroll automático hacia el resultado ---
-    // Pequeño timeout para asegurar que el DOM actualizó los textos primero
-    setTimeout(() => {
-        const modalBody = document.querySelector('.calculadora-modal-body');
-        const resultadoContainer = document.querySelector('.calculadora-resultado');
-
-        if (modalBody && resultadoContainer) {
-            // Ahora le decimos a la ventana completa que baje hasta su tope máximo
-            modalBody.scrollTo({
-                top: modalBody.scrollHeight,
-                behavior: 'smooth'
-            });
-
-            // Efecto visual para llamar la atención al resultado
-            resultadoContainer.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
-            resultadoContainer.style.transform = 'scale(1.02)';
-            resultadoContainer.style.boxShadow = '0 0 15px rgba(25, 118, 210, 0.4)';
-
-            setTimeout(() => {
-                resultadoContainer.style.transform = 'scale(1)';
-                resultadoContainer.style.boxShadow = 'none';
-            }, 400);
-        }
-    }, 100);
 }
