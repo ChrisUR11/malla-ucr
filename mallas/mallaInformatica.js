@@ -79,7 +79,7 @@ window.mallasDisponibles.informatica_empresarial = {
                 { codigo: 'IF7100', nombre: 'Ingeniería de Software', creditos: 4, requisitos: ['IF6100'] },
                 { codigo: 'IF7101', nombre: 'Compromiso Social de la Informática', creditos: 2, correquisitos: ['IF7100'] },
                 { codigo: 'IF7200', nombre: 'Métodos Cuantitativos para la Toma de Decisiones', creditos: 4, requisitos: ['IF6000', 'IF6200'] },
-                { codigo: 'IF7201', nombre: 'Gestión de Proyectos', creditos: 4, requisitos: ['IF6200'] },
+                { codigo: 'IF7201', nombre: 'Gestión de Proyectos', creditos: 3, requisitos: ['IF6200'] },
 
                 // Este espacio representa el bloque optativo obligatorio de la malla.
                 // Las opciones reales se muestran abajo en seccionesExtra.
