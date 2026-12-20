@@ -47,3 +47,7 @@ npx.cmd --yes firebase-tools@latest deploy --only firestore:rules --project mall
 ```
 
 No se necesita Cloud Storage ni un plan Blaze para esta implementación; las fotos usan Firestore. Cada foto ocupa hasta 600 KiB y comparte la cuota gratuita del proyecto, que incluye 1 GiB de almacenamiento; un uso alto puede agotarla. La cuenta Firebase debe tener Firestore habilitado. Consulta la [documentación de despliegue de reglas](https://firebase.google.com/docs/rules/manage-deploy) y los [límites de Firestore](https://firebase.google.com/docs/firestore/quotas).
+
+## Licencia
+
+Distribuido bajo la licencia [Apache License 2.0](LICENSE). Copyright © 2026 Christofer Jesús Ulloa Rodríguez.
